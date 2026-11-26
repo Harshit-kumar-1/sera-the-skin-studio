@@ -1,0 +1,89 @@
+"use client";
+
+import { Search, ShoppingBag, UserRound } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useSiteActions } from "@/components/site-actions-provider";
+
+const links = [
+  { href: "#about", label: "Our philosophy" },
+  { href: "#treatments", label: "Treatments" },
+  { href: "#results", label: "Our approach" },
+  { href: "#studio", label: "The studio" },
+  { href: "#contact", label: "Contact" },
+];
+
+export function SiteHeader() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const { openSearch, showComingSoon } = useSiteActions();
+
+  useEffect(() => {
+    const updateHeader = () => setIsScrolled(window.scrollY > 24);
+
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+
+    return () => window.removeEventListener("scroll", updateHeader);
+  }, []);
+
+  return (
+    <header className={`site-header${isScrolled ? " is-scrolled" : ""}`}>
+      <a
+        aria-label="Studio Sera home"
+        className="wordmark"
+        data-motion="brand"
+        href="#home"
+      >
+        <span className="wordmark-name">SÉRA</span>
+        <span className="wordmark-caption">SKIN STUDIO</span>
+      </a>
+
+      <nav
+        aria-label="Main navigation"
+        className="desktop-nav"
+        data-motion="nav"
+      >
+        {links.map((link) => (
+          <a href={link.href} key={link.href}>
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <div className="header-actions" data-motion="header-actions">
+        <button
+          aria-label="Search treatments"
+          className="header-tool"
+          onClick={openSearch}
+          type="button"
+        >
+          <Search aria-hidden="true" size={17} strokeWidth={1.7} />
+          <span>Search</span>
+        </button>
+        <button
+          aria-label="Cart"
+          className="header-tool"
+          onClick={() => showComingSoon("Cart")}
+          type="button"
+        >
+          <ShoppingBag aria-hidden="true" size={17} strokeWidth={1.7} />
+          <span>Cart</span>
+        </button>
+        <button
+          aria-label="Profile"
+          className="header-tool"
+          onClick={() => showComingSoon("Profile")}
+          type="button"
+        >
+          <UserRound aria-hidden="true" size={17} strokeWidth={1.7} />
+          <span>Profile</span>
+        </button>
+        <a className="header-booking" href="#contact">
+          <span>Book a visit</span>
+          <span aria-hidden="true" className="button-arrow">
+            ↗
+          </span>
+        </a>
+      </div>
+    </header>
+  );
+}
