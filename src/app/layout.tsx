@@ -30,9 +30,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${editorialFont.variable} ${interfaceFont.variable}`}>
       <body>
-        <SiteMotion>
-          <SiteActionsProvider>{children}</SiteActionsProvider>
-        </SiteMotion>
+        <SiteActionsProvider>
+          <SiteMotion>{children}</SiteMotion>
+        </SiteActionsProvider>
       </body>
     </html>
   );

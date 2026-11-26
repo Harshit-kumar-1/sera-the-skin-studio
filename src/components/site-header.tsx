@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, ShoppingBag, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSiteActions } from "@/components/site-actions-provider";
 
 const links = [
@@ -14,9 +14,12 @@ const links = [
 
 export function SiteHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const { openSearch, showComingSoon } = useSiteActions();
 
   useEffect(() => {
+    headerRef.current?.setAttribute("data-hydrated", "true");
+
     const updateHeader = () => setIsScrolled(window.scrollY > 24);
 
     updateHeader();
@@ -26,7 +29,10 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className={`site-header${isScrolled ? " is-scrolled" : ""}`}>
+    <header
+      className={`site-header${isScrolled ? " is-scrolled" : ""}`}
+      ref={headerRef}
+    >
       <a
         aria-label="Studio Sera home"
         className="wordmark"

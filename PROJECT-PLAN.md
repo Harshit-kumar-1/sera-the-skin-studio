@@ -160,7 +160,7 @@ Keep route-level composition in `app/`, reusable presentation in `components/`, 
 - [x] Milestone 0 — Project setup and learning the Next.js foundation
 - [x] Milestone 1 — Responsive landing page and mobile dock
 - [ ] Milestone 2 — Content routes, treatment search, and enquiry/booking flow
-- [ ] Milestone 3 — GSAP motion and Lenis integration
+- [x] Milestone 3 — GSAP motion and Lenis integration
 - [ ] Milestone 4 — Cart and checkout path
 - [ ] Milestone 5 — Authentication and profile
 - [ ] Milestone 6 — Accessibility, performance, and portfolio polish

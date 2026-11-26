@@ -2,12 +2,22 @@
 
 import { Home, Search, ShoppingBag, Sparkles, UserRound } from "lucide-react";
 import { useSiteActions } from "@/components/site-actions-provider";
+import { useEffect, useRef } from "react";
 
 export function MobileDock() {
   const { openSearch, showComingSoon } = useSiteActions();
+  const dockRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    dockRef.current?.setAttribute("data-hydrated", "true");
+  }, []);
 
   return (
-    <nav aria-label="Mobile navigation" className="mobile-dock">
+    <nav
+      aria-label="Mobile navigation"
+      className="mobile-dock"
+      ref={dockRef}
+    >
       <a aria-current="page" className="dock-link is-active" href="#home">
         <Home aria-hidden="true" size={20} strokeWidth={1.7} />
         <span>Home</span>

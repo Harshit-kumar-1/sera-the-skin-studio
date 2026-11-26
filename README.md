@@ -30,9 +30,11 @@ src/
 │   ├── page.tsx            # Landing page section composition
 │   └── globals.css         # Color tokens, typography, and responsive styles
 ├── components/
-│   ├── site-header.tsx     # Sticky desktop header and booking action
-│   ├── mobile-dock.tsx     # Mobile navigation and treatment search
-│   └── treatment-card.tsx  # Reusable treatment presentation
+│   ├── site-header.tsx             # Sticky header and desktop navigation actions
+│   ├── mobile-dock.tsx             # App-style mobile navigation
+│   ├── site-actions-provider.tsx   # Shared search dialog and feature notices
+│   ├── site-motion.tsx             # GSAP, ScrollTrigger, and Lenis lifecycle
+│   └── treatment-card.tsx          # Reusable treatment presentation
 └── data/
     └── treatments.ts       # Typed, editable treatment content
 ```
@@ -44,8 +46,12 @@ src/
 - Repeated treatment content is kept in typed data and rendered by a reusable card component instead of duplicating markup.
 - `next/image` optimizes the editorial photos. The current images are remote Unsplash placeholders; salon-approved assets should replace them before launch.
 
-### Animation learning path
+### How the motion system works
 
-GSAP and Lenis are intentionally left for the motion milestone in [PROJECT-PLAN.md](./PROJECT-PLAN.md). Next, we can add GSAP timelines for the hero, use ScrollTrigger for selected section entrances, and scope/clean them up with `gsap.context()` in React. Lenis can then be added in a shared client-side provider and synchronized with ScrollTrigger. We will respect reduced-motion preferences and keep touch scrolling native-feeling rather than adding animation everywhere.
+- `site-motion.tsx` is a client component because animation and scrolling need browser APIs. It scopes GSAP selectors to its ref with `gsap.context()` and reverts the context on cleanup, so route changes and React remounts do not leave old animations behind.
+- A GSAP timeline sequences the header and hero entrance. ScrollTrigger reveals selected content as it enters the viewport; it is deliberately not applied to every element.
+- `gsap.matchMedia()` gates decorative motion on `prefers-reduced-motion` and enables the subtle hero parallax only on wider, fine-pointer screens.
+- Lenis is created only for desktop fine-pointer users who have not requested reduced motion. GSAP's ticker advances Lenis, and Lenis scroll events update ScrollTrigger. The instance and ticker callback are cleaned up together; mobile keeps native scrolling.
+- `site-actions-provider.tsx` owns one treatment-search dialog shared by the desktop header and mobile dock, so both entry points behave consistently.
 
-The current landing page uses restrained CSS hover transitions and a reduced-motion override; it does not yet include GSAP or Lenis.
+The motion is restrained by design: animations support reading order and visual hierarchy rather than turning the landing page into an animation demo.
