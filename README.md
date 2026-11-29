@@ -26,18 +26,30 @@ npm run build
 ```text
 src/
 ├── app/
-│   ├── layout.tsx          # Global fonts, metadata, and shared HTML
-│   ├── page.tsx            # Landing page section composition
-│   └── globals.css         # Color tokens, typography, and responsive styles
+│   ├── about/page.tsx              # Studio approach and values
+│   ├── api/contact/route.ts        # Validated proxy to the Spring Boot contact API
+│   ├── booking/page.tsx            # Appointment request route
+│   ├── contact/page.tsx            # Contact information and enquiry form
+│   ├── layout.tsx                  # Global fonts, metadata, and shared HTML
+│   ├── page.tsx                    # Landing page section composition
+│   └── globals.css                 # Color tokens, typography, and responsive styles
 ├── components/
 │   ├── site-header.tsx             # Sticky header and desktop navigation actions
 │   ├── mobile-dock.tsx             # App-style mobile navigation
+│   ├── site-shell.tsx               # Shared header, page content, footer, and dock
+│   ├── site-footer.tsx              # Shared footer links
 │   ├── site-actions-provider.tsx   # Shared search dialog and feature notices
 │   ├── site-motion.tsx             # GSAP, ScrollTrigger, and Lenis lifecycle
+│   ├── booking-form.tsx             # Accessible multi-step booking request preview
+│   ├── contact-form.tsx             # Contact form and delivery feedback states
 │   └── treatment-card.tsx          # Reusable treatment presentation
 └── data/
     └── treatments.ts       # Typed, editable treatment content
 ```
+
+`src/app/booking/page.tsx` provides the `/booking` route and validates optional `service` or `services` query parameters against the treatment catalog before preselecting them. The interactive wizard collects contact details, service preferences, a preferred date/time, stylist preference, and pay-at-salon selection. Its final screen is only a local preview: it does not transmit or store personal data, reserve availability, or confirm an appointment. A real booking provider/backend and salon-approved schedule are needed before requests can be submitted.
+
+The About page uses the studio's existing brand values without inventing salon history, staff, or credentials. The Contact page distinguishes questions from booking requests. Its form posts to `/api/contact`, which forwards to `POST {SPRING_BOOT_API_URL}/api/v1/contact-messages`; it reports success only after the backend returns a successful response. Until configured, the form explains that the message was not sent. Add `SPRING_BOOT_API_URL` to the server environment when the Spring Boot API is available.
 
 ### A few Next.js ideas used here
 
