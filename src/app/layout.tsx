@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { SiteActionsProvider } from "@/components/site-actions-provider";
+import { SiteShell } from "@/components/site-shell";
 import { SiteMotion } from "@/components/site-motion";
 
 const editorialFont = Cormorant_Garamond({
@@ -31,7 +32,9 @@ export default function RootLayout({
     <html lang="en" className={`${editorialFont.variable} ${interfaceFont.variable}`}>
       <body>
         <SiteActionsProvider>
-          <SiteMotion>{children}</SiteMotion>
+          <SiteMotion>
+            <SiteShell>{children}</SiteShell>
+          </SiteMotion>
         </SiteActionsProvider>
       </body>
     </html>

@@ -1,12 +1,15 @@
 "use client";
 
 import { Home, Search, ShoppingBag, Sparkles, UserRound } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSiteActions } from "@/components/site-actions-provider";
 import { useEffect, useRef } from "react";
 
 export function MobileDock() {
   const { openSearch, showComingSoon } = useSiteActions();
   const dockRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     dockRef.current?.setAttribute("data-hydrated", "true");
@@ -18,14 +21,24 @@ export function MobileDock() {
       className="mobile-dock"
       ref={dockRef}
     >
-      <a aria-current="page" className="dock-link is-active" href="#home">
+      <Link
+        aria-current={pathname === "/" ? "page" : undefined}
+        className={`dock-link${pathname === "/" ? " is-active" : ""}`}
+        href="/#home"
+      >
         <Home aria-hidden="true" size={20} strokeWidth={1.7} />
         <span>Home</span>
-      </a>
-      <a className="dock-link" href="#treatments">
+      </Link>
+      <Link
+        aria-current={
+          pathname.startsWith("/treatments") ? "page" : undefined
+        }
+        className={`dock-link${pathname.startsWith("/treatments") ? " is-active" : ""}`}
+        href="/#treatments"
+      >
         <Sparkles aria-hidden="true" size={20} strokeWidth={1.7} />
         <span>Treatments</span>
-      </a>
+      </Link>
       <button className="dock-link" onClick={openSearch} type="button">
         <Search aria-hidden="true" size={20} strokeWidth={1.7} />
         <span>Search</span>

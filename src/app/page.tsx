@@ -1,6 +1,5 @@
 import Image from "next/image";
-import { MobileDock } from "@/components/mobile-dock";
-import { SiteHeader } from "@/components/site-header";
+import Link from "next/link";
 import { TreatmentCard } from "@/components/treatment-card";
 import { treatments } from "@/data/treatments";
 
@@ -25,7 +24,6 @@ const galleryImages = [
 export default function Home() {
   return (
     <>
-      <SiteHeader />
       <main>
         <section aria-labelledby="hero-title" className="hero" id="home">
           <div className="hero-copy">
@@ -43,12 +41,12 @@ export default function Home() {
               you want to feel.
             </p>
             <div className="hero-actions" data-motion="hero-actions">
-              <a className="button button-dark" href="#treatments">
+              <Link className="button button-dark" href="#treatments">
                 Explore treatments <span aria-hidden="true">↗</span>
-              </a>
-              <a className="text-link" href="#about">
+              </Link>
+              <Link className="text-link" href="#about">
                 Discover our philosophy
-              </a>
+              </Link>
             </div>
             <div className="hero-note" data-motion="hero-note">
               <span aria-hidden="true" className="note-star">
@@ -79,10 +77,10 @@ export default function Home() {
               <span aria-hidden="true">✳</span>
             </div>
           </div>
-          <a aria-label="Scroll to discover" className="scroll-cue" href="#about">
+          <Link aria-label="Scroll to discover" className="scroll-cue" href="#about">
             <span>SCROLL TO DISCOVER</span>
             <span aria-hidden="true" className="scroll-cue-line" />
-          </a>
+          </Link>
         </section>
 
         <section aria-labelledby="about-title" className="about section" id="about">
@@ -113,9 +111,9 @@ export default function Home() {
               “Not about changing who you are. A little time to feel more like
               yourself.”
             </blockquote>
-            <a className="text-link text-link-arrow" href="#results">
+            <Link className="text-link text-link-arrow" href="#results">
               The Séra philosophy <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </div>
         </section>
 
@@ -145,9 +143,9 @@ export default function Home() {
               />
             ))}
           </div>
-          <a className="button button-outline" href="#contact">
+          <Link className="button button-outline" href="#contact">
             Find your treatment <span aria-hidden="true">↗</span>
-          </a>
+          </Link>
         </section>
 
         <section
@@ -169,9 +167,9 @@ export default function Home() {
               Every experience is personal. Treatments are not a promise of
               specific results.
             </p>
-            <a className="text-link text-link-arrow" href="#contact">
+            <Link className="text-link text-link-arrow" href="#contact">
               Begin with a conversation <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </div>
           <div className="results-visual">
             <Image
@@ -273,9 +271,9 @@ export default function Home() {
               Thoughtful care, beautiful details, and a welcoming atmosphere
               make space for a slower, more personal kind of visit.
             </p>
-            <a className="text-link text-link-arrow" href="#contact">
+            <Link className="text-link text-link-arrow" href="#contact">
               Plan your visit <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </div>
         </section>
 
@@ -327,9 +325,9 @@ export default function Home() {
               Your next moment of self-care starts with a conversation. We’ll
               help you find the treatment that feels right for you.
             </p>
-            <a className="button button-dark" href="#treatments">
-              Explore the rituals <span aria-hidden="true">↗</span>
-            </a>
+            <Link className="button button-dark" href="/booking">
+              Book an appointment <span aria-hidden="true">↗</span>
+            </Link>
             <p className="contact-note">
               Booking and contact details can be connected here when the
               salon&apos;s preferred booking method is confirmed.
@@ -338,30 +336,6 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="footer-main">
-          <a aria-label="Studio Sera home" className="footer-wordmark" href="#home">
-            SÉRA<span>SKIN STUDIO</span>
-          </a>
-          <p>
-            Thoughtful skin rituals and personal care, shaped around you.
-          </p>
-          <nav aria-label="Footer navigation" className="footer-nav">
-            <a href="#about">Philosophy</a>
-            <a href="#treatments">Treatments</a>
-            <a href="#studio">The studio</a>
-            <a href="#contact">Get in touch</a>
-          </nav>
-          <a className="footer-top" href="#home">
-            Back to top <span aria-hidden="true">↑</span>
-          </a>
-        </div>
-        <div className="footer-bottom">
-          <span>© SÉRA SKIN STUDIO</span>
-          <span>CARE, WITH INTENTION.</span>
-        </div>
-      </footer>
-      <MobileDock />
     </>
   );
 }

@@ -1,15 +1,16 @@
 "use client";
 
 import { Search, ShoppingBag, UserRound } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSiteActions } from "@/components/site-actions-provider";
 
 const links = [
-  { href: "#about", label: "Our philosophy" },
-  { href: "#treatments", label: "Treatments" },
-  { href: "#results", label: "Our approach" },
-  { href: "#studio", label: "The studio" },
-  { href: "#contact", label: "Contact" },
+  { href: "/about", label: "Our philosophy" },
+  { href: "/#treatments", label: "Treatments" },
+  { href: "/#results", label: "Our approach" },
+  { href: "/#studio", label: "The studio" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function SiteHeader() {
@@ -33,15 +34,15 @@ export function SiteHeader() {
       className={`site-header${isScrolled ? " is-scrolled" : ""}`}
       ref={headerRef}
     >
-      <a
+      <Link
         aria-label="Studio Sera home"
         className="wordmark"
         data-motion="brand"
-        href="#home"
+        href="/"
       >
         <span className="wordmark-name">SÉRA</span>
         <span className="wordmark-caption">SKIN STUDIO</span>
-      </a>
+      </Link>
 
       <nav
         aria-label="Main navigation"
@@ -49,9 +50,9 @@ export function SiteHeader() {
         data-motion="nav"
       >
         {links.map((link) => (
-          <a href={link.href} key={link.href}>
+          <Link href={link.href} key={link.href}>
             {link.label}
-          </a>
+          </Link>
         ))}
       </nav>
 
@@ -83,12 +84,12 @@ export function SiteHeader() {
           <UserRound aria-hidden="true" size={17} strokeWidth={1.7} />
           <span>Profile</span>
         </button>
-        <a className="header-booking" href="#contact">
+        <Link className="header-booking" href="/booking">
           <span>Book a visit</span>
           <span aria-hidden="true" className="button-arrow">
             ↗
           </span>
-        </a>
+        </Link>
       </div>
     </header>
   );
