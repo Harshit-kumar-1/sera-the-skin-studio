@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import Link from "next/link";
 import {
   createContext,
@@ -16,7 +16,16 @@ import { treatmentServices } from "@/data/treatment-catalog";
 
 type SiteActions = {
   openSearch: () => void;
+  openMobileMenu: () => void;
+  closeMobileMenu: () => void;
+  isMobileMenuOpen: boolean;
   showComingSoon: (feature: "Profile") => void;
+};
+
+type TouchOrigin = {
+  x: number;
+  y: number;
+  startedInMenu: boolean;
 };
 
 const SiteActionsContext = createContext<SiteActions | null>(null);
@@ -33,10 +42,14 @@ export function useSiteActions() {
 
 export function SiteActionsProvider({ children }: { children: ReactNode }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileMenuClosing, setIsMobileMenuClosing] = useState(false);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
   const searchDialogRef = useRef<HTMLDialogElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const mobileMenuDialogRef = useRef<HTMLDialogElement>(null);
+  const touchOriginRef = useRef<TouchOrigin | null>(null);
 
   const matchingTreatments = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -64,24 +77,138 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
     };
   }, [isSearchOpen]);
 
+  useEffect(() => {
+    const dialog = mobileMenuDialogRef.current;
+    if (!dialog) return;
+
+    if (isMobileMenuOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!isMobileMenuOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [isMobileMenuOpen]);
+
   const closeSearch = useCallback(() => {
     searchDialogRef.current?.close();
     setIsSearchOpen(false);
   }, []);
 
   const openSearch = useCallback(() => {
+    setIsMobileMenuOpen(false);
     setNotice("");
     setIsSearchOpen(true);
   }, []);
+
+  const openMobileMenu = useCallback(() => {
+    setIsSearchOpen(false);
+    setIsMobileMenuClosing(false);
+    setIsMobileMenuOpen(true);
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    if (!isMobileMenuOpen || isMobileMenuClosing) return;
+    setIsMobileMenuClosing(true);
+  }, [isMobileMenuClosing, isMobileMenuOpen]);
 
   const showComingSoon = useCallback((feature: "Profile") => {
     setIsSearchOpen(false);
     setNotice(`${feature} will be added in a later project milestone.`);
   }, []);
 
+  useEffect(() => {
+    function handleTouchStart(event: TouchEvent) {
+      if (event.touches.length !== 1) return;
+
+      const touch = event.touches[0];
+      const target = event.target;
+      touchOriginRef.current = {
+        x: touch.clientX,
+        y: touch.clientY,
+        startedInMenu:
+          target instanceof Node &&
+          Boolean(mobileMenuDialogRef.current?.contains(target)),
+      };
+    }
+
+    function handleTouchEnd(event: TouchEvent) {
+      const origin = touchOriginRef.current;
+      const touch = event.changedTouches[0];
+      touchOriginRef.current = null;
+      if (!origin || !touch) return;
+
+      const deltaX = touch.clientX - origin.x;
+      const deltaY = touch.clientY - origin.y;
+      const isHorizontalSwipe =
+        Math.abs(deltaX) > 70 && Math.abs(deltaX) > Math.abs(deltaY);
+
+      if (isMobileMenuOpen) {
+        if (
+          (isHorizontalSwipe && deltaX > 70) ||
+          (origin.startedInMenu && deltaY > 100 && deltaY > Math.abs(deltaX))
+        ) {
+          closeMobileMenu();
+        }
+        return;
+      }
+
+      const startsAtRightEdge = origin.x >= window.innerWidth - 36;
+      if (
+        window.innerWidth <= 760 &&
+        startsAtRightEdge &&
+        isHorizontalSwipe &&
+        deltaX < -70
+      ) {
+        openMobileMenu();
+      }
+    }
+
+    function handleTouchCancel() {
+      touchOriginRef.current = null;
+    }
+
+    function handleResize() {
+      if (window.innerWidth > 760 && isMobileMenuOpen) {
+        setIsMobileMenuOpen(false);
+        setIsMobileMenuClosing(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && isMobileMenuOpen) {
+        closeMobileMenu();
+      }
+    }
+
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", handleTouchCancel);
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchend", handleTouchEnd);
+      window.removeEventListener("touchcancel", handleTouchCancel);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [closeMobileMenu, isMobileMenuOpen, openMobileMenu]);
+
   const actions = useMemo(
-    () => ({ openSearch, showComingSoon }),
-    [openSearch, showComingSoon],
+    () => ({
+      closeMobileMenu,
+      isMobileMenuOpen,
+      openMobileMenu,
+      openSearch,
+      showComingSoon,
+    }),
+    [
+      closeMobileMenu,
+      isMobileMenuOpen,
+      openMobileMenu,
+      openSearch,
+      showComingSoon,
+    ],
   );
 
   return (
@@ -157,6 +284,83 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
           </section>
         </dialog>
       )}
+      <dialog
+        aria-describedby="mobile-menu-description"
+        aria-labelledby="mobile-menu-title"
+        className={`mobile-menu-overlay${isMobileMenuClosing ? " is-closing" : ""}`}
+        id="mobile-menu-dialog"
+        onAnimationEnd={(event) => {
+          if (event.target !== event.currentTarget || !isMobileMenuClosing) {
+            return;
+          }
+
+          mobileMenuDialogRef.current?.close();
+          setIsMobileMenuOpen(false);
+          setIsMobileMenuClosing(false);
+        }}
+        onCancel={(event) => {
+          event.preventDefault();
+          closeMobileMenu();
+        }}
+        onClose={() => {
+          setIsMobileMenuOpen(false);
+          setIsMobileMenuClosing(false);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeMobileMenu();
+        }}
+        ref={mobileMenuDialogRef}
+      >
+        <section className="mobile-menu-sheet">
+          <div aria-hidden="true" className="mobile-menu-handle" />
+          <div className="mobile-menu-heading">
+            <div>
+              <p className="eyebrow">EXPLORE SÉRA</p>
+              <h2 id="mobile-menu-title">
+                More to <em>discover.</em>
+              </h2>
+              <p id="mobile-menu-description">
+                Learn about our approach, studio, and how to get in touch.
+              </p>
+            </div>
+            <button
+              aria-label="Close menu"
+              className="icon-button"
+              onClick={closeMobileMenu}
+              type="button"
+            >
+              <X aria-hidden="true" size={20} />
+            </button>
+          </div>
+          <nav aria-label="More pages" className="mobile-menu-links">
+            {[
+              { href: "/about", label: "About the studio" },
+              { href: "/#results", label: "Our approach" },
+              { href: "/#studio", label: "The studio" },
+              { href: "/contact", label: "Contact" },
+            ].map((link) => (
+              <Link
+                href={link.href}
+                key={link.href}
+                onClick={closeMobileMenu}
+              >
+                {link.label}
+                <ArrowUpRight aria-hidden="true" size={17} />
+              </Link>
+            ))}
+          </nav>
+          <Link
+            className="button button-dark mobile-menu-booking"
+            href="/booking"
+            onClick={closeMobileMenu}
+          >
+            Book a visit <span aria-hidden="true">↗</span>
+          </Link>
+          <p aria-hidden="true" className="mobile-menu-swipe-hint">
+            Swipe right to close
+          </p>
+        </section>
+      </dialog>
       <p aria-live="polite" className="site-notice" role="status">
         {notice}
       </p>

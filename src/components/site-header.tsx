@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, ShoppingBag, UserRound } from "lucide-react";
+import { Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart-provider";
@@ -17,7 +17,13 @@ const links = [
 export function SiteHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
-  const { openSearch, showComingSoon } = useSiteActions();
+  const {
+    closeMobileMenu,
+    isMobileMenuOpen,
+    openMobileMenu,
+    openSearch,
+    showComingSoon,
+  } = useSiteActions();
   const { serviceIds } = useCart();
 
   useEffect(() => {
@@ -57,6 +63,20 @@ export function SiteHeader() {
       </nav>
 
       <div className="header-actions" data-motion="header-actions">
+        <button
+          aria-controls="mobile-menu-dialog"
+          aria-expanded={isMobileMenuOpen}
+          aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+          className="mobile-menu-toggle"
+          onClick={isMobileMenuOpen ? closeMobileMenu : openMobileMenu}
+          type="button"
+        >
+          {isMobileMenuOpen ? (
+            <X aria-hidden="true" size={19} strokeWidth={1.7} />
+          ) : (
+            <Menu aria-hidden="true" size={19} strokeWidth={1.7} />
+          )}
+        </button>
         <button
           aria-label="Search treatments"
           className="header-tool"
