@@ -2711,7 +2711,7 @@ h2 em,
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgba(48, 37, 34, 0.42);
+  background: rgba(48, 37, 34, var(--mobile-menu-backdrop-alpha, 0.42));
 }
 
 .mobile-menu-overlay:not([open]) {
@@ -2731,6 +2731,12 @@ h2 em,
   background: var(--ivory);
   box-shadow: 0 -12px 42px rgba(48, 37, 34, 0.14);
   overscroll-behavior: contain;
+  transform: translateY(var(--mobile-menu-drag-offset, 0px));
+  transition: transform 180ms ease-out;
+}
+
+.mobile-menu-overlay.is-dragging .mobile-menu-sheet {
+  transition: none;
 }
 
 .mobile-menu-handle {
@@ -2739,6 +2745,8 @@ h2 em,
   margin: 0 auto 23px;
   border-radius: 5px;
   background: rgba(48, 37, 34, 0.22);
+  cursor: grab;
+  touch-action: none;
 }
 
 .mobile-menu-heading {

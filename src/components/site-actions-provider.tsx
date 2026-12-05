@@ -25,7 +25,8 @@ type SiteActions = {
 type TouchOrigin = {
   x: number;
   y: number;
-  startedInMenu: boolean;
+  canDragDrawer: boolean;
+  isDraggingDrawer: boolean;
 };
 
 function setMobileMenuDialogOpen(
@@ -71,12 +72,14 @@ export function useSiteActions() {
 export function SiteActionsProvider({ children }: { children: ReactNode }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileMenuDragging, setIsMobileMenuDragging] = useState(false);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
   const searchDialogRef = useRef<HTMLDialogElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileMenuDialogRef = useRef<HTMLDialogElement>(null);
   const touchOriginRef = useRef<TouchOrigin | null>(null);
+  const mobileMenuDragOffsetRef = useRef(0);
 
   const matchingTreatments = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -116,6 +119,14 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
     setIsSearchOpen(false);
   }, []);
 
+  const resetMobileMenuDrag = useCallback(() => {
+    const dialog = mobileMenuDialogRef.current;
+    dialog?.style.setProperty("--mobile-menu-drag-offset", "0px");
+    dialog?.style.removeProperty("--mobile-menu-backdrop-alpha");
+    mobileMenuDragOffsetRef.current = 0;
+    setIsMobileMenuDragging(false);
+  }, []);
+
   const openSearch = useCallback(() => {
     setIsMobileMenuOpen(false);
     setNotice("");
@@ -123,14 +134,16 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const openMobileMenu = useCallback(() => {
+    resetMobileMenuDrag();
     setIsSearchOpen(false);
     setIsMobileMenuOpen(true);
-  }, []);
+  }, [resetMobileMenuDrag]);
 
   const closeMobileMenu = useCallback(() => {
     if (!isMobileMenuOpen) return;
+    resetMobileMenuDrag();
     setIsMobileMenuOpen(false);
-  }, [isMobileMenuOpen]);
+  }, [isMobileMenuOpen, resetMobileMenuDrag]);
 
   const showComingSoon = useCallback((feature: "Profile") => {
     setIsSearchOpen(false);
@@ -139,17 +152,59 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function handleTouchStart(event: TouchEvent) {
-      if (event.touches.length !== 1) return;
+      if (event.touches.length !== 1) {
+        if (touchOriginRef.current?.isDraggingDrawer) {
+          resetMobileMenuDrag();
+        }
+        touchOriginRef.current = null;
+        return;
+      }
 
       const touch = event.touches[0];
       const target = event.target;
       touchOriginRef.current = {
         x: touch.clientX,
         y: touch.clientY,
-        startedInMenu:
-          target instanceof Node &&
-          Boolean(mobileMenuDialogRef.current?.contains(target)),
+        canDragDrawer:
+          target instanceof Element &&
+          Boolean(target.closest(".mobile-menu-handle, .mobile-menu-heading")),
+        isDraggingDrawer: false,
       };
+    }
+
+    function handleTouchMove(event: TouchEvent) {
+      const origin = touchOriginRef.current;
+      const touch = event.touches[0];
+      if (
+        !origin ||
+        !touch ||
+        !isMobileMenuOpen ||
+        !origin.canDragDrawer
+      ) {
+        return;
+      }
+
+      const deltaX = touch.clientX - origin.x;
+      const deltaY = touch.clientY - origin.y;
+      const isDownwardGesture =
+        deltaY > 0 && deltaY > Math.abs(deltaX) && deltaY >= 8;
+
+      if (!origin.isDraggingDrawer && !isDownwardGesture) return;
+
+      origin.isDraggingDrawer = true;
+      event.preventDefault();
+
+      const offset = Math.min(Math.max(deltaY, 0), window.innerHeight);
+      const progress = 1 - offset / window.innerHeight;
+      const dialog = mobileMenuDialogRef.current;
+      dialog?.classList.add("is-dragging");
+      mobileMenuDragOffsetRef.current = offset;
+      dialog?.style.setProperty("--mobile-menu-drag-offset", `${offset}px`);
+      dialog?.style.setProperty(
+        "--mobile-menu-backdrop-alpha",
+        `${0.42 * progress}`,
+      );
+      setIsMobileMenuDragging(true);
     }
 
     function handleTouchEnd(event: TouchEvent) {
@@ -158,21 +213,22 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
       touchOriginRef.current = null;
       if (!origin || !touch) return;
 
-      const deltaX = touch.clientX - origin.x;
-      const deltaY = touch.clientY - origin.y;
-      const isHorizontalSwipe =
-        Math.abs(deltaX) > 70 && Math.abs(deltaX) > Math.abs(deltaY);
-
       if (isMobileMenuOpen) {
-        if (
-          (isHorizontalSwipe && deltaX > 70) ||
-          (origin.startedInMenu && deltaY > 100 && deltaY > Math.abs(deltaX))
-        ) {
-          closeMobileMenu();
+        if (origin.isDraggingDrawer) {
+          const closeThreshold = Math.max(100, window.innerHeight * 0.18);
+          if (mobileMenuDragOffsetRef.current >= closeThreshold) {
+            closeMobileMenu();
+          } else {
+            resetMobileMenuDrag();
+          }
         }
         return;
       }
 
+      const deltaX = touch.clientX - origin.x;
+      const deltaY = touch.clientY - origin.y;
+      const isHorizontalSwipe =
+        Math.abs(deltaX) > 70 && Math.abs(deltaX) > Math.abs(deltaY);
       const startsAtRightEdge = origin.x >= window.innerWidth - 36;
       if (
         window.innerWidth <= 760 &&
@@ -185,12 +241,15 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
     }
 
     function handleTouchCancel() {
+      if (touchOriginRef.current?.isDraggingDrawer) {
+        resetMobileMenuDrag();
+      }
       touchOriginRef.current = null;
     }
 
     function handleResize() {
       if (window.innerWidth > 760 && isMobileMenuOpen) {
-        setIsMobileMenuOpen(false);
+        closeMobileMenu();
       }
     }
 
@@ -232,6 +291,9 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
 
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
     window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    if (isMobileMenuOpen) {
+      window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    }
     window.addEventListener("touchcancel", handleTouchCancel);
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("resize", handleResize);
@@ -239,11 +301,19 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchend", handleTouchEnd);
+      if (isMobileMenuOpen) {
+        window.removeEventListener("touchmove", handleTouchMove);
+      }
       window.removeEventListener("touchcancel", handleTouchCancel);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", handleResize);
     };
-  }, [closeMobileMenu, isMobileMenuOpen, openMobileMenu]);
+  }, [
+    closeMobileMenu,
+    isMobileMenuOpen,
+    openMobileMenu,
+    resetMobileMenuDrag,
+  ]);
 
   const actions = useMemo(
     () => ({
@@ -339,7 +409,7 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
         aria-describedby="mobile-menu-description"
         aria-labelledby="mobile-menu-title"
         aria-modal="true"
-        className="mobile-menu-overlay"
+        className={`mobile-menu-overlay${isMobileMenuDragging ? " is-dragging" : ""}`}
         id="mobile-menu-dialog"
         role="dialog"
         onCancel={(event) => {
@@ -400,7 +470,7 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
             Book a visit <span aria-hidden="true">↗</span>
           </Link>
           <p aria-hidden="true" className="mobile-menu-swipe-hint">
-            Swipe right to close
+            Drag the top handle down to close
           </p>
         </section>
       </dialog>
