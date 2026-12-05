@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SiteLoader } from "@/components/site-loader";
 import { TreatmentServiceCard } from "@/components/treatment-service-card";
 import {
   getTreatmentCategory,
@@ -30,9 +32,17 @@ export async function generateMetadata({
   };
 }
 
-export default async function TreatmentCategoryPage({
+export default function TreatmentCategoryPage({
   params,
 }: CategoryPageProps) {
+  return (
+    <Suspense fallback={<SiteLoader />}>
+      <TreatmentCategoryContent params={params} />
+    </Suspense>
+  );
+}
+
+async function TreatmentCategoryContent({ params }: CategoryPageProps) {
   const { categorySlug } = await params;
   const category = getTreatmentCategory(categorySlug);
 

@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/add-to-cart-button";
+import { SiteLoader } from "@/components/site-loader";
 import {
   formatTreatmentPrice,
   getTreatmentCategory,
@@ -35,9 +37,17 @@ export async function generateMetadata({
   };
 }
 
-export default async function TreatmentDetailPage({
+export default function TreatmentDetailPage({
   params,
 }: TreatmentDetailPageProps) {
+  return (
+    <Suspense fallback={<SiteLoader />}>
+      <TreatmentDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function TreatmentDetailContent({ params }: TreatmentDetailPageProps) {
   const { categorySlug, treatmentSlug } = await params;
   const service = getTreatmentService(categorySlug, treatmentSlug);
   const category = getTreatmentCategory(categorySlug);
