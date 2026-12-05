@@ -163,13 +163,24 @@ export function ContactForm() {
 
           <div className="contact-submit-row">
             <button
+              aria-busy={status === "sending"}
               className="button button-dark"
               disabled={status === "sending"}
               type="submit"
             >
-              {status === "sending" ? "Sending…" : "Send message"}
-              {status !== "sending" && (
-                <span aria-hidden="true">↗</span>
+              {status === "sending" ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="button-loading-spinner"
+                  />
+                  Sending…
+                </>
+              ) : (
+                <>
+                  Send message
+                  <span aria-hidden="true">↗</span>
+                </>
               )}
             </button>
             <span className="contact-submit-note">

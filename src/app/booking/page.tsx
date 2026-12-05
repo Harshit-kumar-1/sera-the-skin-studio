@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BookingForm } from "@/components/booking-form";
+import { SiteLoader } from "@/components/site-loader";
 import { treatmentServices } from "@/data/treatment-catalog";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default async function BookingPage({
   searchParams,
 }: BookingPageProps) {
   return (
-    <Suspense fallback={<BookingLoadingState />}>
+    <Suspense fallback={<SiteLoader />}>
       <BookingPageContent searchParams={searchParams} />
     </Suspense>
   );
@@ -40,20 +41,4 @@ async function BookingPageContent({ searchParams }: BookingPageProps) {
   ];
 
   return <BookingForm initialServiceIds={initialServiceIds} />;
-}
-
-function BookingLoadingState() {
-  return (
-    <main aria-busy="true" className="booking-page">
-      <div className="booking-shell">
-        <header className="booking-heading">
-          <p className="eyebrow">A MOMENT, JUST FOR YOU</p>
-          <h1>
-            Plan your <em>visit.</em>
-          </h1>
-          <p>Preparing your appointment request form…</p>
-        </header>
-      </div>
-    </main>
-  );
 }
