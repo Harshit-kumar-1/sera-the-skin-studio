@@ -9,8 +9,8 @@ export function SiteFooter() {
         </Link>
         <p>Thoughtful skin rituals and personal care, shaped around you.</p>
         <nav aria-label="Footer navigation" className="footer-nav">
-          <Link href="/about">Philosophy</Link>
-          <Link href="/#treatments">Treatments</Link>
+          <Link href="/about">About</Link>
+          <Link href="/treatments">Treatments</Link>
           <Link href="/#studio">The studio</Link>
           <Link href="/contact">Get in touch</Link>
           <Link href="/booking">Book a visit</Link>

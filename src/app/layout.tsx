@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { SiteActionsProvider } from "@/components/site-actions-provider";
+import { CartProvider } from "@/components/cart-provider";
 import { SiteShell } from "@/components/site-shell";
 import { SiteMotion } from "@/components/site-motion";
 
@@ -32,9 +33,11 @@ export default function RootLayout({
     <html lang="en" className={`${editorialFont.variable} ${interfaceFont.variable}`}>
       <body>
         <SiteActionsProvider>
-          <SiteMotion>
-            <SiteShell>{children}</SiteShell>
-          </SiteMotion>
+          <CartProvider>
+            <SiteMotion>
+              <SiteShell>{children}</SiteShell>
+            </SiteMotion>
+          </CartProvider>
         </SiteActionsProvider>
       </body>
     </html>

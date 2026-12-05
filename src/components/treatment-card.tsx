@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Treatment } from "@/data/treatments";
 
 type TreatmentCardProps = {
@@ -15,10 +16,10 @@ export function TreatmentCard({
       className={`treatment-card${featured ? " treatment-card-featured" : ""}`}
       id={treatment.id}
     >
-      <a
-        aria-label={`Ask us about ${treatment.name}`}
+      <Link
+        aria-label={`Explore ${treatment.name} treatments`}
         className="treatment-image-link"
-        href="#contact"
+        href="/treatments"
       >
         <div className="treatment-image">
           <Image
@@ -33,11 +34,14 @@ export function TreatmentCard({
             ↗
           </span>
         </div>
-      </a>
+      </Link>
       <div className="treatment-card-copy">
         <p className="eyebrow">{treatment.category}</p>
         <h3>{treatment.name}</h3>
         <p>{treatment.description}</p>
+        <Link className="text-link text-link-arrow" href="/treatments">
+          Explore treatments <span aria-hidden="true">↗</span>
+        </Link>
       </div>
     </article>
   );

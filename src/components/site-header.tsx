@@ -3,11 +3,12 @@
 import { Search, ShoppingBag, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useCart } from "@/components/cart-provider";
 import { useSiteActions } from "@/components/site-actions-provider";
 
 const links = [
   { href: "/about", label: "Our philosophy" },
-  { href: "/#treatments", label: "Treatments" },
+  { href: "/treatments", label: "Treatments" },
   { href: "/#results", label: "Our approach" },
   { href: "/#studio", label: "The studio" },
   { href: "/contact", label: "Contact" },
@@ -17,10 +18,9 @@ export function SiteHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const { openSearch, showComingSoon } = useSiteActions();
+  const { serviceIds } = useCart();
 
   useEffect(() => {
-    headerRef.current?.setAttribute("data-hydrated", "true");
-
     const updateHeader = () => setIsScrolled(window.scrollY > 24);
 
     updateHeader();
@@ -66,15 +66,19 @@ export function SiteHeader() {
           <Search aria-hidden="true" size={17} strokeWidth={1.7} />
           <span>Search</span>
         </button>
-        <button
-          aria-label="Cart"
+        <Link
+          aria-label={`Cart${serviceIds.length ? `, ${serviceIds.length} selected services` : ""}`}
           className="header-tool"
-          onClick={() => showComingSoon("Cart")}
-          type="button"
+          href="/cart"
         >
           <ShoppingBag aria-hidden="true" size={17} strokeWidth={1.7} />
           <span>Cart</span>
-        </button>
+          {serviceIds.length > 0 && (
+            <span aria-hidden="true" className="cart-count">
+              {serviceIds.length}
+            </span>
+          )}
+        </Link>
         <button
           aria-label="Profile"
           className="header-tool"

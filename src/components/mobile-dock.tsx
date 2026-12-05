@@ -3,24 +3,16 @@
 import { Home, Search, ShoppingBag, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCart } from "@/components/cart-provider";
 import { useSiteActions } from "@/components/site-actions-provider";
-import { useEffect, useRef } from "react";
 
 export function MobileDock() {
   const { openSearch, showComingSoon } = useSiteActions();
-  const dockRef = useRef<HTMLElement>(null);
+  const { serviceIds } = useCart();
   const pathname = usePathname();
 
-  useEffect(() => {
-    dockRef.current?.setAttribute("data-hydrated", "true");
-  }, []);
-
   return (
-    <nav
-      aria-label="Mobile navigation"
-      className="mobile-dock"
-      ref={dockRef}
-    >
+    <nav aria-label="Mobile navigation" className="mobile-dock">
       <Link
         aria-current={pathname === "/" ? "page" : undefined}
         className={`dock-link${pathname === "/" ? " is-active" : ""}`}
@@ -34,7 +26,7 @@ export function MobileDock() {
           pathname.startsWith("/treatments") ? "page" : undefined
         }
         className={`dock-link${pathname.startsWith("/treatments") ? " is-active" : ""}`}
-        href="/#treatments"
+        href="/treatments"
       >
         <Sparkles aria-hidden="true" size={20} strokeWidth={1.7} />
         <span>Treatments</span>
@@ -43,14 +35,22 @@ export function MobileDock() {
         <Search aria-hidden="true" size={20} strokeWidth={1.7} />
         <span>Search</span>
       </button>
-      <button
-        className="dock-link"
-        onClick={() => showComingSoon("Cart")}
-        type="button"
+      <Link
+        aria-current={pathname === "/cart" ? "page" : undefined}
+        aria-label={`Cart${serviceIds.length ? `, ${serviceIds.length} selected services` : ""}`}
+        className={`dock-link${pathname === "/cart" ? " is-active" : ""}`}
+        href="/cart"
       >
         <ShoppingBag aria-hidden="true" size={20} strokeWidth={1.7} />
-        <span>Cart</span>
-      </button>
+        <span>
+          Cart
+          {serviceIds.length > 0 && (
+            <span aria-hidden="true" className="dock-cart-count">
+              {serviceIds.length}
+            </span>
+          )}
+        </span>
+      </Link>
       <button
         className="dock-link"
         onClick={() => showComingSoon("Profile")}

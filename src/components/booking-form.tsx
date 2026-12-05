@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { treatments } from "@/data/treatments";
+import {
+  formatTreatmentPrice,
+  treatmentCategories,
+  treatmentServices,
+} from "@/data/treatment-catalog";
 
 const stepTitles = [
   "Your details",
@@ -59,11 +63,32 @@ export function BookingForm({
   const [details, setDetails] = useState(initialDetails);
   const [selectedServiceIds, setSelectedServiceIds] =
     useState<string[]>(initialServiceIds);
+  const [serviceQuery, setServiceQuery] = useState("");
+  const [serviceCategory, setServiceCategory] = useState("");
   const [errors, setErrors] = useState<BookingErrors>({});
   const [showPreview, setShowPreview] = useState(false);
 
-  const selectedTreatments = treatments.filter((treatment) =>
-    selectedServiceIds.includes(treatment.id),
+  const selectedTreatments = treatmentServices.filter((service) =>
+    selectedServiceIds.includes(service.id),
+  );
+  const visibleServices = treatmentServices.filter((service) => {
+    const matchesCategory =
+      !serviceCategory || service.categorySlug === serviceCategory;
+    const normalizedQuery = serviceQuery.trim().toLowerCase();
+    const matchesQuery =
+      !normalizedQuery ||
+      `${service.name} ${service.categoryName}`
+        .toLowerCase()
+        .includes(normalizedQuery);
+
+    return matchesCategory && matchesQuery;
+  });
+  const selectedServiceNames = selectedTreatments.map(
+    (service) => `${service.name} (${formatTreatmentPrice(service.price)})`,
+  );
+  const selectedServiceTotal = selectedTreatments.reduce(
+    (total, service) => total + service.price,
+    0,
   );
 
   function updateDetail<K extends keyof BookingDetails>(
@@ -158,9 +183,6 @@ export function BookingForm({
     setErrors({});
   }
 
-  const selectedServiceNames = selectedTreatments.map(
-    (treatment) => treatment.name,
-  );
   const stylistSummary =
     details.stylistChoice === "specific"
       ? `Request ${details.stylistName.trim()}`
@@ -400,38 +422,79 @@ export function BookingForm({
                           {errors.services}
                         </p>
                       )}
+                      <div className="booking-service-controls">
+                        <label className="visually-hidden" htmlFor="service-search">
+                          Search services
+                        </label>
+                        <input
+                          id="service-search"
+                          onChange={(event) =>
+                            setServiceQuery(event.target.value)
+                          }
+                          placeholder="Search treatments..."
+                          type="search"
+                          value={serviceQuery}
+                        />
+                        <label className="visually-hidden" htmlFor="service-category">
+                          Filter by category
+                        </label>
+                        <select
+                          id="service-category"
+                          onChange={(event) =>
+                            setServiceCategory(event.target.value)
+                          }
+                          value={serviceCategory}
+                        >
+                          <option value="">All categories</option>
+                          {treatmentCategories.map((category) => (
+                            <option key={category.slug} value={category.slug}>
+                              {category.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                       <div className="booking-service-list">
-                        {treatments.map((treatment) => {
+                        {visibleServices.map((service) => {
                           const isSelected = selectedServiceIds.includes(
-                            treatment.id,
+                            service.id,
                           );
 
                           return (
                             <label
                               className={`booking-service${isSelected ? " is-selected" : ""}`}
-                              key={treatment.id}
+                              key={service.id}
                             >
                               <input
                                 checked={isSelected}
-                                onChange={() => toggleService(treatment.id)}
+                                onChange={() => toggleService(service.id)}
                                 type="checkbox"
-                                value={treatment.id}
+                                value={service.id}
                               />
                               <span className="booking-service-check" />
                               <span className="booking-service-copy">
                                 <span className="eyebrow">
-                                  {treatment.category}
+                                  {service.categoryName}
                                 </span>
-                                <strong>{treatment.name}</strong>
-                                <span>{treatment.description}</span>
+                                <strong>{service.name}</strong>
+                                <span>{service.description}</span>
+                                <span className="booking-service-price">
+                                  {formatTreatmentPrice(service.price)} ·
+                                  prototype price
+                                </span>
                               </span>
                             </label>
                           );
                         })}
+                        {visibleServices.length === 0 && (
+                          <p className="booking-service-empty">
+                            No services match that search. Try another name or
+                            category.
+                          </p>
+                        )}
                       </div>
                       <p className="booking-privacy-note">
-                        Treatment times and prices will be confirmed by the
-                        studio; they have not been provided for this preview.
+                        Sample prices only. The studio will confirm actual
+                        prices and service details before your visit.
                       </p>
                     </div>
                   )}
@@ -680,9 +743,17 @@ export function BookingForm({
                           </button>
                         </div>
                       </dl>
+                      <p className="booking-prototype-total">
+                        Prototype total:{" "}
+                        <strong>
+                          {formatTreatmentPrice(selectedServiceTotal)}
+                        </strong>
+                      </p>
                       <p className="booking-preview-notice">
                         Your date and time are preferences only. This preview
                         does not send a request or reserve an appointment.
+                        Prices shown are sample prototype values, not salon
+                        quotes.
                       </p>
                     </div>
                   )}
@@ -722,7 +793,7 @@ export function BookingForm({
               booking request will be connected when the studio&apos;s schedule
               and process are confirmed.
             </p>
-            <Link className="text-link text-link-arrow" href="/#treatments">
+            <Link className="text-link text-link-arrow" href="/treatments">
               Browse treatments <span aria-hidden="true">↗</span>
             </Link>
           </aside>

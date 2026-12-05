@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BookingForm } from "@/components/booking-form";
-import { treatments } from "@/data/treatments";
+import { treatmentServices } from "@/data/treatment-catalog";
 
 export const metadata: Metadata = {
   title: "Book a visit | Séra Skin Studio",
@@ -34,7 +34,7 @@ async function BookingPageContent({ searchParams }: BookingPageProps) {
   const initialServiceIds = [
     ...new Set(
       requestedServices.filter((serviceId) =>
-        treatments.some((treatment) => treatment.id === serviceId),
+        treatmentServices.some((service) => service.id === serviceId),
       ),
     ),
   ];

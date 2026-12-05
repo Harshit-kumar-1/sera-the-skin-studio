@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import Link from "next/link";
 import {
   createContext,
   useCallback,
@@ -11,11 +12,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { treatments } from "@/data/treatments";
+import { treatmentServices } from "@/data/treatment-catalog";
 
 type SiteActions = {
   openSearch: () => void;
-  showComingSoon: (feature: "Cart" | "Profile") => void;
+  showComingSoon: (feature: "Profile") => void;
 };
 
 const SiteActionsContext = createContext<SiteActions | null>(null);
@@ -40,13 +41,15 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
   const matchingTreatments = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
-    if (!normalizedQuery) return treatments;
+    if (!normalizedQuery) return treatmentServices.slice(0, 8);
 
-    return treatments.filter((treatment) =>
-      `${treatment.name} ${treatment.category} ${treatment.description}`
-        .toLowerCase()
-        .includes(normalizedQuery),
-    );
+    return treatmentServices
+      .filter((treatment) =>
+        `${treatment.name} ${treatment.categoryName} ${treatment.description}`
+          .toLowerCase()
+          .includes(normalizedQuery),
+      )
+      .slice(0, 8);
   }, [query]);
 
   useEffect(() => {
@@ -71,7 +74,7 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
     setIsSearchOpen(true);
   }, []);
 
-  const showComingSoon = useCallback((feature: "Cart" | "Profile") => {
+  const showComingSoon = useCallback((feature: "Profile") => {
     setIsSearchOpen(false);
     setNotice(`${feature} will be added in a later project milestone.`);
   }, []);
@@ -132,18 +135,18 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
             <div aria-live="polite" className="search-results">
               {matchingTreatments.length ? (
                 matchingTreatments.map((treatment) => (
-                  <a
+                  <Link
                     className="search-result"
-                    href={`#${treatment.id}`}
+                    href={`/treatments/${treatment.categorySlug}/${treatment.slug}`}
                     key={treatment.id}
                     onClick={closeSearch}
                   >
                     <span>
-                      <small>{treatment.category}</small>
+                      <small>{treatment.categoryName}</small>
                       <strong>{treatment.name}</strong>
                     </span>
                     <span aria-hidden="true">↗</span>
-                  </a>
+                  </Link>
                 ))
               ) : (
                 <p className="search-empty">
