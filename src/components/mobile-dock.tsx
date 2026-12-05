@@ -7,7 +7,7 @@ import { useCart } from "@/components/cart-provider";
 import { useSiteActions } from "@/components/site-actions-provider";
 
 export function MobileDock() {
-  const { openSearch, showComingSoon } = useSiteActions();
+  const { openSearch } = useSiteActions();
   const { serviceIds } = useCart();
   const pathname = usePathname();
 
@@ -51,14 +51,14 @@ export function MobileDock() {
           )}
         </span>
       </Link>
-      <button
-        className="dock-link"
-        onClick={() => showComingSoon("Profile")}
-        type="button"
+      <Link
+        aria-current={pathname === "/profile" ? "page" : undefined}
+        className={`dock-link${pathname === "/profile" ? " is-active" : ""}`}
+        href="/profile"
       >
         <UserRound aria-hidden="true" size={20} strokeWidth={1.7} />
         <span>Profile</span>
-      </button>
+      </Link>
     </nav>
   );
 }

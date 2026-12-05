@@ -3,6 +3,7 @@
 import { Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
 import { useSiteActions } from "@/components/site-actions-provider";
 
@@ -17,12 +18,12 @@ const links = [
 export function SiteHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
   const {
     closeMobileMenu,
     isMobileMenuOpen,
     openMobileMenu,
     openSearch,
-    showComingSoon,
   } = useSiteActions();
   const { serviceIds } = useCart();
 
@@ -100,15 +101,15 @@ export function SiteHeader() {
             </span>
           )}
         </Link>
-        <button
+        <Link
+          aria-current={pathname === "/profile" ? "page" : undefined}
           aria-label="Profile"
           className="header-tool"
-          onClick={() => showComingSoon("Profile")}
-          type="button"
+          href="/profile"
         >
           <UserRound aria-hidden="true" size={17} strokeWidth={1.7} />
           <span>Profile</span>
-        </button>
+        </Link>
         <Link className="header-booking" href="/booking">
           <span>Book a visit</span>
           <span aria-hidden="true" className="button-arrow">

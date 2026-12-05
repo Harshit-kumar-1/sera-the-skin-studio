@@ -19,7 +19,6 @@ type SiteActions = {
   openMobileMenu: () => void;
   closeMobileMenu: () => void;
   isMobileMenuOpen: boolean;
-  showComingSoon: (feature: "Profile") => void;
 };
 
 type TouchOrigin = {
@@ -74,7 +73,6 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileMenuDragging, setIsMobileMenuDragging] = useState(false);
   const [query, setQuery] = useState("");
-  const [notice, setNotice] = useState("");
   const searchDialogRef = useRef<HTMLDialogElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileMenuDialogRef = useRef<HTMLDialogElement>(null);
@@ -129,7 +127,6 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
 
   const openSearch = useCallback(() => {
     setIsMobileMenuOpen(false);
-    setNotice("");
     setIsSearchOpen(true);
   }, []);
 
@@ -144,11 +141,6 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
     resetMobileMenuDrag();
     setIsMobileMenuOpen(false);
   }, [isMobileMenuOpen, resetMobileMenuDrag]);
-
-  const showComingSoon = useCallback((feature: "Profile") => {
-    setIsSearchOpen(false);
-    setNotice(`${feature} will be added in a later project milestone.`);
-  }, []);
 
   useEffect(() => {
     function handleTouchStart(event: TouchEvent) {
@@ -321,14 +313,12 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
       isMobileMenuOpen,
       openMobileMenu,
       openSearch,
-      showComingSoon,
     }),
     [
       closeMobileMenu,
       isMobileMenuOpen,
       openMobileMenu,
       openSearch,
-      showComingSoon,
     ],
   );
 
@@ -474,9 +464,6 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
           </p>
         </section>
       </dialog>
-      <p aria-live="polite" className="site-notice" role="status">
-        {notice}
-      </p>
     </SiteActionsContext.Provider>
   );
 }
