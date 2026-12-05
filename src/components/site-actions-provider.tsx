@@ -28,6 +28,34 @@ type TouchOrigin = {
   startedInMenu: boolean;
 };
 
+function setMobileMenuDialogOpen(
+  dialog: HTMLDialogElement,
+  shouldOpen: boolean,
+) {
+  if (shouldOpen) {
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+      dialog.querySelector<HTMLElement>("button, a[href]")?.focus();
+    }
+
+    return;
+  }
+
+  if (!dialog.hasAttribute("open")) return;
+
+  if (typeof dialog.close === "function") {
+    dialog.close();
+  } else {
+    dialog.removeAttribute("open");
+  }
+
+  if (typeof dialog.showModal !== "function") {
+    document.getElementById("mobile-menu-toggle")?.focus();
+  }
+}
+
 const SiteActionsContext = createContext<SiteActions | null>(null);
 
 export function useSiteActions() {
@@ -81,11 +109,7 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
     const dialog = mobileMenuDialogRef.current;
     if (!dialog) return;
 
-    if (isMobileMenuOpen && !dialog.open) {
-      dialog.showModal();
-    } else if (!isMobileMenuOpen && dialog.open) {
-      dialog.close();
-    }
+    setMobileMenuDialogOpen(dialog, isMobileMenuOpen);
   }, [isMobileMenuOpen]);
 
   const closeSearch = useCallback(() => {
@@ -176,6 +200,36 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && isMobileMenuOpen) {
         closeMobileMenu();
+      }
+
+      const dialog = mobileMenuDialogRef.current;
+      if (
+        event.key !== "Tab" ||
+        !isMobileMenuOpen ||
+        !dialog ||
+        typeof dialog.showModal === "function"
+      ) {
+        return;
+      }
+
+      const focusableElements =
+        dialog.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+      const firstElement = focusableElements.item(0);
+      const lastElement = focusableElements.item(focusableElements.length - 1);
+
+      if (
+        !firstElement ||
+        !lastElement ||
+        !dialog.contains(document.activeElement)
+      ) {
+        event.preventDefault();
+        firstElement?.focus();
+      } else if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
       }
     }
 
@@ -287,14 +341,18 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
       <dialog
         aria-describedby="mobile-menu-description"
         aria-labelledby="mobile-menu-title"
+        aria-modal="true"
         className={`mobile-menu-overlay${isMobileMenuClosing ? " is-closing" : ""}`}
         id="mobile-menu-dialog"
+        role="dialog"
         onAnimationEnd={(event) => {
           if (event.target !== event.currentTarget || !isMobileMenuClosing) {
             return;
           }
 
-          mobileMenuDialogRef.current?.close();
+          if (mobileMenuDialogRef.current) {
+            setMobileMenuDialogOpen(mobileMenuDialogRef.current, false);
+          }
           setIsMobileMenuOpen(false);
           setIsMobileMenuClosing(false);
         }}

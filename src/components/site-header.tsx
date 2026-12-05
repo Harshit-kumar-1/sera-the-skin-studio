@@ -68,6 +68,7 @@ export function SiteHeader() {
           aria-expanded={isMobileMenuOpen}
           aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
           className="mobile-menu-toggle"
+          id="mobile-menu-toggle"
           onClick={isMobileMenuOpen ? closeMobileMenu : openMobileMenu}
           type="button"
         >
