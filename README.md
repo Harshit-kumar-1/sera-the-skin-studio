@@ -28,24 +28,34 @@ src/
 ├── app/
 │   ├── about/page.tsx              # Studio approach and values
 │   ├── api/contact/route.ts        # Validated proxy to the Spring Boot contact API
+│   ├── cart/page.tsx               # Selected treatment services
 │   ├── booking/page.tsx            # Appointment request route
 │   ├── contact/page.tsx            # Contact information and enquiry form
+│   ├── treatments/page.tsx         # Treatment category directory
+│   ├── treatments/[categorySlug]/page.tsx
+│   ├── treatments/[categorySlug]/[treatmentSlug]/page.tsx
 │   ├── layout.tsx                  # Global fonts, metadata, and shared HTML
 │   ├── page.tsx                    # Landing page section composition
 │   └── globals.css                 # Color tokens, typography, and responsive styles
 ├── components/
 │   ├── site-header.tsx             # Sticky header and desktop navigation actions
 │   ├── mobile-dock.tsx             # App-style mobile navigation
-│   ├── site-shell.tsx               # Shared header, page content, footer, and dock
-│   ├── site-footer.tsx              # Shared footer links
+│   ├── site-shell.tsx              # Shared header, page content, footer, and dock
+│   ├── site-footer.tsx             # Shared footer links
 │   ├── site-actions-provider.tsx   # Shared search dialog and feature notices
+│   ├── cart-provider.tsx           # Client-side selected-service state
 │   ├── site-motion.tsx             # GSAP, ScrollTrigger, and Lenis lifecycle
-│   ├── booking-form.tsx             # Accessible multi-step booking request preview
-│   ├── contact-form.tsx             # Contact form and delivery feedback states
-│   └── treatment-card.tsx          # Reusable treatment presentation
+│   ├── booking-form.tsx            # Accessible multi-step booking request preview
+│   ├── contact-form.tsx            # Contact form and delivery feedback states
+│   └── treatment-*.tsx             # Reusable category, service, and cart UI
 └── data/
-    └── treatments.ts       # Typed, editable treatment content
+    ├── treatments.ts                # Landing-page treatment preview content
+    └── treatment-catalog.ts         # 87 typed services across five categories
+public/
+└── images/treatments/               # Supplied treatment images
 ```
+
+The treatment catalog is static prototype content. It uses clearly labeled sample INR prices, not salon-approved rates. The cart holds selected service IDs in client state while navigating the site; it is not checkout and currently clears when the page is reloaded. Cart selections can be reviewed and passed into the booking form, whose final step remains a local preview.
 
 `src/app/booking/page.tsx` provides the `/booking` route and validates optional `service` or `services` query parameters against the treatment catalog before preselecting them. The interactive wizard collects contact details, service preferences, a preferred date/time, stylist preference, and pay-at-salon selection. Its final screen is only a local preview: it does not transmit or store personal data, reserve availability, or confirm an appointment. A real booking provider/backend and salon-approved schedule are needed before requests can be submitted.
 
@@ -55,8 +65,8 @@ The About page uses the studio's existing brand values without inventing salon h
 
 - Files inside `src/app/` define routes. `page.tsx` is the `/` page, while `layout.tsx` wraps it and applies site-wide metadata, fonts, and CSS.
 - The landing page and treatment cards remain **Server Components** by default. The header and mobile dock use `"use client"` only where browser scroll state, search state, and click handlers are needed.
-- Repeated treatment content is kept in typed data and rendered by a reusable card component instead of duplicating markup.
-- `next/image` optimizes the editorial photos. The current images are remote Unsplash placeholders; salon-approved assets should replace them before launch.
+- Repeated treatment content is kept in typed data and rendered by reusable cards and dynamic routes instead of duplicating markup.
+- `next/image` optimizes the editorial photos. Treatment pages use the supplied local image assets; confirm usage permission and replace any unapproved imagery before launch.
 
 ### How the motion system works
 
