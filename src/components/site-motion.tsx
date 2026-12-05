@@ -28,7 +28,7 @@ function initializeMotion(scope: HTMLDivElement) {
           "-=0.4",
         )
         .from(
-          "[data-motion='header-actions'] > *",
+          "[data-motion='header-actions'] > :not(.mobile-menu-toggle)",
           { autoAlpha: 0, y: -8, duration: 0.55, stagger: 0.05 },
           "-=0.38",
         );

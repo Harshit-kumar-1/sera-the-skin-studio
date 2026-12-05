@@ -71,7 +71,6 @@ export function useSiteActions() {
 export function SiteActionsProvider({ children }: { children: ReactNode }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMobileMenuClosing, setIsMobileMenuClosing] = useState(false);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
   const searchDialogRef = useRef<HTMLDialogElement>(null);
@@ -125,14 +124,13 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
 
   const openMobileMenu = useCallback(() => {
     setIsSearchOpen(false);
-    setIsMobileMenuClosing(false);
     setIsMobileMenuOpen(true);
   }, []);
 
   const closeMobileMenu = useCallback(() => {
-    if (!isMobileMenuOpen || isMobileMenuClosing) return;
-    setIsMobileMenuClosing(true);
-  }, [isMobileMenuClosing, isMobileMenuOpen]);
+    if (!isMobileMenuOpen) return;
+    setIsMobileMenuOpen(false);
+  }, [isMobileMenuOpen]);
 
   const showComingSoon = useCallback((feature: "Profile") => {
     setIsSearchOpen(false);
@@ -193,7 +191,6 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
     function handleResize() {
       if (window.innerWidth > 760 && isMobileMenuOpen) {
         setIsMobileMenuOpen(false);
-        setIsMobileMenuClosing(false);
       }
     }
 
@@ -342,27 +339,15 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
         aria-describedby="mobile-menu-description"
         aria-labelledby="mobile-menu-title"
         aria-modal="true"
-        className={`mobile-menu-overlay${isMobileMenuClosing ? " is-closing" : ""}`}
+        className="mobile-menu-overlay"
         id="mobile-menu-dialog"
         role="dialog"
-        onAnimationEnd={(event) => {
-          if (event.target !== event.currentTarget || !isMobileMenuClosing) {
-            return;
-          }
-
-          if (mobileMenuDialogRef.current) {
-            setMobileMenuDialogOpen(mobileMenuDialogRef.current, false);
-          }
-          setIsMobileMenuOpen(false);
-          setIsMobileMenuClosing(false);
-        }}
         onCancel={(event) => {
           event.preventDefault();
           closeMobileMenu();
         }}
         onClose={() => {
           setIsMobileMenuOpen(false);
-          setIsMobileMenuClosing(false);
         }}
         onClick={(event) => {
           if (event.target === event.currentTarget) closeMobileMenu();
