@@ -457,7 +457,7 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
             href="/booking"
             onClick={closeMobileMenu}
           >
-            Book a visit <span aria-hidden="true">↗</span>
+            Book a visit
           </Link>
           <p aria-hidden="true" className="mobile-menu-swipe-hint">
             Drag the top handle down to close

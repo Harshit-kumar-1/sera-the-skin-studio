@@ -112,9 +112,6 @@ export function SiteHeader() {
         </Link>
         <Link className="header-booking" href="/booking">
           <span>Book a visit</span>
-          <span aria-hidden="true" className="button-arrow">
-            ↗
-          </span>
         </Link>
       </div>
     </header>
