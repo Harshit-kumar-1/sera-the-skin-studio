@@ -106,6 +106,42 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
   }, [isSearchOpen]);
 
   useEffect(() => {
+    if (!isSearchOpen) return;
+
+    const scrollY = window.scrollY;
+    const html = document.documentElement;
+    const body = document.body;
+    const previousStyles = {
+      htmlOverflow: html.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyLeft: body.style.left,
+      bodyRight: body.style.right,
+      bodyWidth: body.style.width,
+      bodyOverflow: body.style.overflow,
+    };
+
+    html.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+
+    return () => {
+      html.style.overflow = previousStyles.htmlOverflow;
+      body.style.position = previousStyles.bodyPosition;
+      body.style.top = previousStyles.bodyTop;
+      body.style.left = previousStyles.bodyLeft;
+      body.style.right = previousStyles.bodyRight;
+      body.style.width = previousStyles.bodyWidth;
+      body.style.overflow = previousStyles.bodyOverflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, [isSearchOpen]);
+
+  useEffect(() => {
     const dialog = mobileMenuDialogRef.current;
     if (!dialog) return;
 
@@ -328,6 +364,7 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
       {isSearchOpen && (
         <dialog
           className="search-overlay"
+          data-lenis-prevent
           onCancel={(event) => {
             event.preventDefault();
             closeSearch();
@@ -338,6 +375,23 @@ export function SiteActionsProvider({ children }: { children: ReactNode }) {
           }}
           onClick={(event) => {
             if (event.target === event.currentTarget) closeSearch();
+          }}
+          onWheel={(event) => {
+            const target = event.target;
+            if (
+              target instanceof Element &&
+              target.closest(".search-results")
+            ) {
+              return;
+            }
+
+            const results =
+              searchDialogRef.current?.querySelector<HTMLElement>(
+                ".search-results",
+              );
+            if (!results) return;
+
+            results.scrollTop += event.deltaY;
           }}
           ref={searchDialogRef}
         >
