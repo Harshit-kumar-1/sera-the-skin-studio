@@ -3,9 +3,13 @@ import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
 
 export const metadata: Metadata = {
-  title: "Contact | Séra Skin Studio",
+  title: "Contact",
   description:
-    "Ask Séra Skin Studio a general, treatment, or appointment question.",
+    "Contact information for the fictional Séra Skin Studio portfolio concept. The sample contact form is not connected to a live salon.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function ContactPage() {

@@ -29,11 +29,11 @@ export async function generateMetadata({
   const { categorySlug, treatmentSlug } = await params;
   const service = getTreatmentService(categorySlug, treatmentSlug);
 
-  if (!service) return { title: "Treatment not found | Séra Skin Studio" };
+  if (!service) return { title: "Treatment not found", robots: { index: false } };
 
   return {
-    title: `${service.name} | Séra Skin Studio`,
-    description: `${service.name} from the ${service.categoryName} collection at Séra Skin Studio.`,
+    title: service.name,
+    description: `${service.name} is a sample ${service.categoryName.toLowerCase()} listing on the fictional Séra Skin Studio portfolio website. Service details and prices are illustrative only.`,
   };
 }
 

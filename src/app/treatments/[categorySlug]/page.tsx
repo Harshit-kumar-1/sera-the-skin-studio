@@ -24,11 +24,11 @@ export async function generateMetadata({
   const { categorySlug } = await params;
   const category = getTreatmentCategory(categorySlug);
 
-  if (!category) return { title: "Treatment not found | Séra Skin Studio" };
+  if (!category) return { title: "Treatment not found", robots: { index: false } };
 
   return {
-    title: `${category.name} | Séra Skin Studio`,
-    description: category.description,
+    title: category.name,
+    description: `${category.description} Sample content for the fictional Séra Skin Studio portfolio website; details and prices are illustrative only.`,
   };
 }
 

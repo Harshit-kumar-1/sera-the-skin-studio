@@ -3,9 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About | Séra Skin Studio",
+  title: "About the concept",
   description:
-    "Discover the thoughtful, personal approach to care at Séra Skin Studio.",
+    "Learn about the design and thoughtful care concept behind this fictional Séra Skin Studio portfolio project.",
 };
 
 export default function AboutPage() {

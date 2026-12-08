@@ -5,9 +5,13 @@ import { SiteLoader } from "@/components/site-loader";
 import { treatmentServices } from "@/data/treatment-catalog";
 
 export const metadata: Metadata = {
-  title: "Book a visit | Séra Skin Studio",
+  title: "Appointment request",
   description:
-    "Share your appointment preferences with Séra Skin Studio. Your request is not confirmed until the studio responds.",
+    "Preview the appointment request experience for the fictional Séra Skin Studio portfolio website. This form does not create a real booking.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 type BookingPageProps = {

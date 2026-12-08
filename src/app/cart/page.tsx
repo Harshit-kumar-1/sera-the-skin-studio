@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { CartPageContent } from "@/components/cart-page-content";
 
 export const metadata: Metadata = {
-  title: "Your selected treatments | Séra Skin Studio",
-  description:
-    "Review selected treatments and continue to the appointment request form.",
+  title: "Selected treatments",
+  description: "Review sample treatments selected in the Séra website concept.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function CartPage() {

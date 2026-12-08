@@ -7,6 +7,8 @@ import { SiteActionsProvider } from "@/components/site-actions-provider";
 import { CartProvider } from "@/components/cart-provider";
 import { SiteShell } from "@/components/site-shell";
 import { SiteMotion } from "@/components/site-motion";
+import { Analytics } from "@vercel/analytics/next";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site-config";
 
 const editorialFont = Cormorant_Garamond({
   variable: "--font-editorial",
@@ -21,9 +23,16 @@ const interfaceFont = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Séra Skin Studio — Beauty, with intention",
-  description:
-    "Thoughtful skin rituals and personal care, shaped around the way you want to feel.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME} — Beauty, with intention`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  icons: {
+    icon: "/favicon_sera.webp",
+  },
 };
 
 export default function RootLayout({
@@ -39,6 +48,7 @@ export default function RootLayout({
             </SiteMotion>
           </CartProvider>
         </SiteActionsProvider>
+        {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
     </html>
   );

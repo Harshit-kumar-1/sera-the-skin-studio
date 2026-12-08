@@ -3,9 +3,9 @@ import { TreatmentCategoryCard } from "@/components/treatment-category-card";
 import { treatmentCategories } from "@/data/treatment-catalog";
 
 export const metadata: Metadata = {
-  title: "Treatments | Séra Skin Studio",
+  title: "Treatments",
   description:
-    "Browse waxing, facial, brow, nail, and hair treatments at Séra Skin Studio.",
+    "Browse sample waxing, facial, brow, nail, and hair treatments on the fictional Séra Skin Studio portfolio website.",
 };
 
 export default function TreatmentsPage() {

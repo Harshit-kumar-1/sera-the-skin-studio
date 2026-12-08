@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { ProfileAccess } from "@/components/profile-access";
 
 export const metadata: Metadata = {
-  title: "Your profile | Séra Skin Studio",
-  description:
-    "Create an account or sign in to manage your Séra Skin Studio profile.",
+  title: "Profile",
+  description: "Preview the profile experience in the Séra website concept.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function ProfilePage() {
